@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Billy</title>
+    <link rel="stylesheet" href="panel.css">
+    <script src="panel.js" type="module"></script>
+  </head>
+  <body>
+    <header>
+      <img src="icon.png" alt="" width="32" height="32">
+      <div><h1>Billy</h1><p>Local browser control</p></div>
+    </header>
+    <main>
+      <section class="connection" aria-label="Connection">
+        <span id="status" role="status">Checking connection…</span>
+        <button id="connect" type="button" class="small">Connect</button>
+      </section>
+      <p id="error" role="alert" hidden></p>
+      <section id="request" aria-labelledby="request-title" hidden>
+        <p class="request-label">Permission requested</p>
+        <h2 id="request-title">Allow browser action?</h2>
+        <p id="action"></p>
+        <p id="origin" dir="ltr"></p>
+        <p class="hint">This uses your signed-in browser session. Requests expire after two minutes.</p>
+        <div class="decisions">
+          <button id="once" type="button" class="primary">Allow once</button>
+          <button id="always" type="button">Always allow this site</button>
+          <button id="deny" type="button" class="quiet">Deny</button>
+        </div>
+      </section>
+      <section id="idle" aria-labelledby="idle-title">
+        <h2 id="idle-title">Ready when you are</h2>
+        <p>Ask Codex to open a page. Requests to read or act on a new site appear here.</p>
+        <p class="hint">Keep this panel open, or click the toolbar icon when its badge shows a request.</p>
+      </section>
+      <section class="activity" aria-labelledby="activity-title">
+        <div class="activity-heading"><h2 id="activity-title">Activity</h2><button id="clear-history" class="small" type="button">Clear history</button></div>
+        <p class="hint">Last 100 actions, saved on this device. Completed means the tool returned successfully.</p>
+        <p id="history-error" role="status" hidden></p>
+        <ol id="activity-list" aria-label="Recent browser actions"></ol>
+        <p id="no-activity" class="hint">No activity yet.</p>
+      </section>
+      <section class="sites" aria-labelledby="sites-title">
+        <h2 id="sites-title">Allowed sites</h2>
+        <p class="hint">Saved permissions allow reading and actions on that exact origin until you revoke them.</p>
+        <ul id="grants"></ul>
+        <p id="no-grants">No sites have persistent permission.</p>
+      </section>
+    </main>
+    <footer>Independent extension. No account or subscription required.</footer>
+  </body>
+</html>

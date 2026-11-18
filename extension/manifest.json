@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "Billy",
+  "version": "0.1.0",
+  "description": "A local browser bridge for Codex with permissions in the side panel.",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "nativeMessaging",
+    "sidePanel",
+    "tabs",
+    "tabGroups",
+    "storage",
+    "scripting",
+    "debugger",
+    "notifications",
+    "downloads"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Open Billy",
+    "default_icon": "icon.png"
+  },
+  "icons": {
+    "128": "icon.png"
+  },
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA04nxWF3+xkw1C1PSNS2DLw8497e/brweH2Q00VLh5/w8QvN41gq7bhCP142+rSaTMnoJgyyIqceaqlu5WOdgmD0W/P9eGNqtZqLLIkDIwlowRgXGaNTA/sqxM8ukhjurZWt4ILGpwRqQ2qpbRKvDN1fQ4+2KW0pbweMdQhzQ4d1WCncP+eUQYher7xoqNOEnaqg5QVRck4F8wMD3ZxGNt1KwhnysSpye/JBtQYgCc3teSZoMI+dTsN95w8UNgLTHxFkQn3ieFAhKN0bUS2OMKmjWJVdJxI5Jm2Er8jEDWbvFeSYlzNoHnXdDhU8sq8du+nT/FzRpBWugvqGqLOHDaQIDAQAB"
+}
