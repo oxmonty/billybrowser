@@ -4,7 +4,7 @@ A local Chrome extension and Python bridge for AI agents, built out of frustrati
 
 ![A Billy tab group in a Chrome window displaying Hacker News](docs/images/billy-hacker-news.png)
 
-## tools
+## Tools
 
 Billy manages its own reusable yellow tab group and exposes these commands through a local Python CLI. The included skill connects them to Codex; other harnesses can call the same CLI. No model account, subscription, hosted relay, or third-party browser bridge is required.
 
@@ -26,7 +26,7 @@ These are CLI commands with JSON arguments, not individually registered MCP tool
 
 Supported keys: `Enter`, `Escape`, `Tab`, `ArrowUp`, `ArrowDown`, `ArrowLeft`, `ArrowRight`, `Backspace`, `Delete`, `Home`, and `End`. Synthetic key events do not perform native editing or Tab focus changes. Billy does not expose arbitrary JavaScript, iframe interactions, uploads, downloads, or desktop control. Debug capture observes current activity, not historical logs, and omits network headers, bodies, and cookies.
 
-## getting started
+## Getting started
 
 Requires **Google Chrome 116+** and **Python 3.10+** on macOS or Linux. Windows is not supported. The Python bridge uses only the standard library; there is no build or dependency-install step.
 
@@ -73,7 +73,7 @@ Run `unset ALLOW_UNSAFE_BROWSING` to restore normal site approvals for subsequen
 
 See [setup and troubleshooting](skills/codex-chrome/references/setup.md) for connection errors and multiple Chrome profiles.
 
-## usage
+## Usage
 
 > "Open a billy window for Hacker News and read the top three stories."
 
@@ -102,6 +102,6 @@ python3 -m unittest discover -s tests -p 'test_*.py' -v
 node --test tests/*.test.mjs
 ```
 
-## license
+## License
 
 Licensed under the [MIT license](https://github.com/oxmonty/billybrowser/blob/master/LICENSE).
