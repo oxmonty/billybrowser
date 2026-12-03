@@ -4,6 +4,8 @@ A local Chrome extension and Python bridge for AI agents, built out of frustrati
 
 ![A Billy tab group in a Chrome window displaying Hacker News](docs/images/billy-browser-hacker-news.png)
 
+> "Open a billy window on Hacker News, and tell me about the top stories"
+
 ## Tools
 
 Billy manages its own reusable yellow tab group and exposes these commands through a local Python CLI. The included skill connects them to Codex; other harnesses can call the same CLI. No model account, subscription, hosted relay, or third-party browser bridge is required.
