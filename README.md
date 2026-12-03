@@ -2,7 +2,7 @@
 
 A local Chrome extension and Python bridge for AI agents, built out of frustration with browser control that doesn't work out of the box and behaves differently across agent harnesses.
 
-![A Billy tab group in a Chrome window displaying Hacker News](docs/images/billy-hacker-news.png)
+![A Billy tab group in a Chrome window displaying Hacker News](docs/images/billy-browser-hacker-news.png)
 
 ## Tools
 
