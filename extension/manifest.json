@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Billy",
-  "version": "0.1.0",
-  "description": "A local browser bridge for Codex with permissions in the side panel.",
+  "version": "0.2.0",
+  "description": "A local browser bridge for coding agents with user-controlled site approvals.",
   "minimum_chrome_version": "116",
   "permissions": [
     "nativeMessaging",

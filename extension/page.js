@@ -85,9 +85,13 @@ export function pageOperation(tool, args, expectedURL, expiresAt, phase) {
       return duration + (clicked && !reduced ? 120 : 0);
     } catch { return 0; /* Sites may disallow overlays; browser actions still work. */ }
   }
+  function selected(selector) {
+    if (typeof selector !== 'string' || !selector || selector.length > 1000) throw new Error('selector must contain at most 1000 characters.');
+    return document.querySelector(selector);
+  }
   if (phase === 'prepare') {
     const state = globalThis.__codexChromeRefs;
-    const node = tool === 'key' ? document.activeElement : state?.url === location.href ? state.refs.get(args.ref) : null;
+    const node = tool === 'key' ? document.activeElement : args.selector ? selected(args.selector) : state?.url === location.href ? state.refs.get(args.ref) : null;
     if (!node || !visible(node) || node.closest('[hidden],[inert]')) throw new Error('Stale or hidden element reference; read the page again.');
     if (node.disabled) throw new Error('Element is disabled.');
     const delay = feedback(node, tool === 'click');
@@ -113,7 +117,7 @@ export function pageOperation(tool, args, expectedURL, expiresAt, phase) {
     return { html: html.slice(0, 50000), truncated: html.length > 50000, note: 'Input value attributes and textarea contents removed; other HTML may contain sensitive data.' };
   }
   if (tool === 'read_page') {
-    const token = crypto.randomUUID();
+    const token = (crypto.randomUUID?.() || [...crypto.getRandomValues(new Uint8Array(16))].map(byte => byte.toString(16).padStart(2, '0')).join(''));
     const refs = new Map();
     globalThis.__codexChromeRefs = { token, refs, url: location.href };
     const elements = [];
@@ -142,7 +146,7 @@ export function pageOperation(tool, args, expectedURL, expiresAt, phase) {
   }
   if (tool === 'click' || tool === 'fill') {
     const state = globalThis.__codexChromeRefs;
-    const node = state?.url === location.href ? state.refs.get(args.ref) : null;
+    const node = args.selector ? selected(args.selector) : state?.url === location.href ? state.refs.get(args.ref) : null;
     if (!node || !visible(node) || node.closest('[hidden],[inert]')) throw new Error('Stale or hidden element reference; read the page again.');
     if (node.disabled) throw new Error('Element is disabled.');
     if (tool === 'click') {

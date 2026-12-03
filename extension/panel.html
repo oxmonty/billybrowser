@@ -17,6 +17,7 @@
         <span id="status" role="status">Checking connection…</span>
         <button id="connect" type="button" class="small">Connect</button>
       </section>
+      <p id="unsafe" role="status" hidden>Unsafe browsing enabled for the latest request: site approvals bypassed.</p>
       <p id="error" role="alert" hidden></p>
       <section id="request" aria-labelledby="request-title" hidden>
         <p class="request-label">Permission requested</p>
@@ -27,6 +28,7 @@
         <div class="decisions">
           <button id="once" type="button" class="primary">Allow once</button>
           <button id="always" type="button">Always allow this site</button>
+          <button id="reopen" type="button">Reopen approval window</button>
           <button id="deny" type="button" class="quiet">Deny</button>
         </div>
       </section>
@@ -34,6 +36,13 @@
         <h2 id="idle-title">Ready when you are</h2>
         <p>Ask Codex to open a page. Requests to read or act on a new site appear here.</p>
         <p class="hint">Keep this panel open, or click the toolbar icon when its badge shows a request.</p>
+      </section>
+      <section aria-labelledby="recording-title">
+        <h2 id="recording-title">Record this Billy tab</h2>
+        <p class="hint">History keeps the last 60 seconds until stopped. Workflow recording lasts up to 5 seconds. Input values and console contents are excluded.</p>
+        <button id="record-history" type="button">Record history</button>
+        <button id="record-workflow" type="button">Record workflow</button>
+        <ul id="recordings"></ul>
       </section>
       <section class="activity" aria-labelledby="activity-title">
         <div class="activity-heading"><h2 id="activity-title">Activity</h2><button id="clear-history" class="small" type="button">Clear history</button></div>

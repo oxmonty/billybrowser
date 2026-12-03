@@ -1,0 +1,29 @@
+[host]
+timeout = 180
+max_clients = 16
+[permissions]
+timeout = 120
+popup_retries = 3
+retry_delay_ms = 1000
+[browser]
+max_pending = 20
+group_name = "Billy"
+group_color = "yellow"
+[scheduler]
+max_concurrent_tabs = 5
+[capture]
+max_duration_ms = 5000
+max_events = 1000
+[screenshot]
+quality = 60
+[retry]
+max_attempts = 3
+initial_delay_ms = 250
+[history]
+enabled = false
+retention_seconds = 60
+[artifacts]
+retention_hours = 24
+max_storage_mb = 250
+[tools]
+disabled = []

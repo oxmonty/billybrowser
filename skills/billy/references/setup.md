@@ -1,43 +1,21 @@
-# Setup
+# Setup and troubleshooting
 
-Install Python 3.10+ and Google Chrome 116+. Obtain the independent extension directory from `extension` in [oxmonty/billybrowser](https://github.com/oxmonty/billybrowser). Keep the checkout in a stable location; it is loaded directly, not uploaded to the Chrome Web Store.
+Requires Python 3.11+ and Chrome 116+ on macOS or Linux. Install from the checkout with `python3 -m pip install .` or `uv tool install .`. For development use `uv sync --group dev` and `uv run billy`. uv is optional; Pydantic and JSON Schema validation are runtime dependencies.
 
-1. In `chrome://extensions`, enable **Developer mode** and **Load unpacked** the `extension` directory. Its name is **Billy**; its ID should be `fgahhfdnbefbjglmhnhpfmcdejppbehh`. This ID comes from this project's own public development key, not a vendor extension identity.
-2. Run `python3 scripts/install.py --extension-id fgahhfdnbefbjglmhnhpfmcdejppbehh` from this skill directory to preview the native-host files.
-3. After reviewing the exact paths/content, run it with `--install`. This writes `com.oxmonty.codex_chrome.json` to the per-user Google Chrome native-host directory and a private launcher under `~/.local/share/codex-chrome`. Obtain normal filesystem approval when required; do not silently change an unrelated host registration.
-4. Reload Billy to connect automatically. By default, requests without a saved site grant open an approval popup; the same controls remain available in the sidebar. Use **Connect** there if manually disconnected or a connection failed.
+1. Load the repository's `extension/` folder through Chrome's **Load unpacked** control.
+2. Run `billy install` to preview the native host registration; run `billy install --apply` to write it. Use `--extension-id ID` if the extension ID differs.
+3. Reload the extension and connect from Billy's side panel.
+4. Run `billy doctor`. It checks the local registration, private socket, and extension protocol handshake.
+5. Run `billy skill install --agent codex` or `billy skill install --agent claude` and restart the agent session.
 
-The native host is launched by Chrome. Do not invoke it directly as a background server. The CLI locates private sockets under `~/.local/share/codex-chrome/run`; multiple connected profiles require `--socket PATH`. Do not delete another process's socket or relax its permissions to force a connection.
+The CLI is independent of the skill folder. Compatibility scripts remain in a cloned repository at `skills/billy/scripts/` and require the Python dependencies to be installed.
 
-The host uses the Python executable and source path printed by the installer. If either moves, disconnect and reinstall using the new stable paths; review any conflict instead of overwriting it blindly. Reload the unpacked extension after source updates, then reconnect. The extension can be removed through `chrome://extensions`; disconnect first. Remove only this project's manifest/launcher if uninstalling the host.
+For an upgrade, install the updated package, preview `billy install --upgrade`, then run `billy install --upgrade --apply`. This only replaces a verified Billy registration. Existing legacy host names, socket paths, and origin grants remain compatible. Reload the unpacked extension after updates. Review and remove an existing installed skill before copying its replacement.
 
-## Always allow a site
+`billy uninstall` previews native registration removal; `billy uninstall --apply` removes only verified Billy registration files. Remove the Chrome extension through Chrome, remove `~/.codex/skills/billy` or `~/.claude/skills/billy` if desired, and uninstall the package using the installer that created it. Uninstall does not erase artifacts, workflow files, or Chrome settings.
 
-Choose **Always allow this site** in the approval popup or side panel, not **Allow once**. It saves the exact origin and covers reading and browser actions on that origin. Use **Revoke** beside it to remove the grant. Domains, subdomains, schemes, and nondefault ports are separate. HN's front page and Algolia search therefore need separate choices.
+With multiple profiles, use `--socket PATH` on every call after the user identifies the intended profile. Socket files require ownership by the current user, mode 0600, and a parent directory with mode 0700. A stale socket indicates a host that exited unexpectedly; reconnect Chrome rather than changing permissions blindly.
 
-The panel displays the origin and operation before approval. It is an extension page isolated from website scripts. A saved site grant does not authorize an agent to send messages, make purchases, or perform other consequential actions beyond the user's request.
+No configuration file is required. Optional overrides live at `~/.config/billy/config.toml`, selected by `--config PATH` or `BILLY_CONFIG`. Environment values use names such as `BILLY_HOST__TIMEOUT=120` and JSON values for booleans/lists. Host configuration is loaded when Chrome launches the native host; reconnect after changes. Tool disabling uses `[tools] disabled = ["fill"]`. Chrome's origin grants remain controlled by the extension.
 
-## Skip site approval popups
-
-For an agent you trust with your signed-in browser sessions, explicitly opt in before launching the agent or running the CLI:
-
-```bash
-export ALLOW_UNSAFE_BROWSING=1
-```
-
-Only `1` enables this mode. It skips Billy's origin approvals for each CLI request without saving grants. It does not bypass managed-tab checks, HTTP(S) URL validation, cancellation, or Chrome's own restrictions and permission dialogs. Agents must not enable it without explicit user authorization.
-
-Run `unset ALLOW_UNSAFE_BROWSING` to restore default approval behavior for future CLI calls. Restart any agent that inherited the variable; a terminal export does not change an already-running desktop app's environment. After upgrading, reload the extension, reconnect its native host, and update the installed skill copy so the CLI, host, and extension all use the new version.
-
-## Failure states
-
-- **Specified native messaging host not found:** install its registration and check the previewed launcher/source paths still exist.
-- **Native host exited:** inspect Chrome's extension error view and verify Python and source paths. No automatic relaunch of browser actions.
-- **No host found:** open the extension side panel and click **Connect**. This extension does not use the old Claude bridge socket directory.
-- **Approval timed out:** open the panel before the next request. Inspect browser state before retrying a mutation.
-- **Outside managed group:** use `tabs_create` or explicitly create the Billy group. Do not move a user's personal tab into it without authorization.
-- **Stale element:** perform a fresh `read_page` and choose its new reference.
-- **Page changed:** observe and authorize the new origin; never reuse the old page's references.
-- **Screenshot/debugger failure:** another debugger or DevTools may already be attached. Ask the user to resolve that conflict; do not forcibly detach another client's debugger.
-
-No account, paid subscription, remote relay, or Anthropic component is part of this extension. Browser data still reaches the requesting Codex session through its normal tool output.
+A permission popup failure leaves requests visible in the side panel. Reopen there if needed. Denial or popup dismissal must not be retried automatically. Timeout, disconnection and `OUTCOME_UNKNOWN` can mean an action already happened: inspect the page before another mutation.
