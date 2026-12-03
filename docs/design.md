@@ -19,8 +19,8 @@ Local access is per operating-system user: private directories and sockets, nati
 ## Files and validation
 
 - `extension/`: original worker, DOM operations, side-panel UI, and manifest.
-- `skills/codex-chrome/scripts/`: host, request CLI, and explicit installer.
-- `skills/codex-chrome/`: self-contained Codex instructions and tool examples.
+- `skills/billy/scripts/`: host, request CLI, and explicit installer.
+- `skills/billy/`: self-contained Codex instructions and tool examples.
 - `tests/`: native-process/socket integration tests and extension-boundary behavior tests.
 
 Validate transport correlation, truncation, disconnects, timeouts, permission denial and persistence, group isolation, stale element references, and screenshot size handling. Then load the unpacked extension, register its exact ID, and verify navigation/search in Chrome. Browser installation and final live results must be reported separately from fixture tests.

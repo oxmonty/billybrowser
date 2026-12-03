@@ -1,4 +1,4 @@
 interface:
   display_name: "Billy"
   short_description: "Browse with the independent Billy extension"
-  default_prompt: "Use $codex-chrome to open Hacker News and read the top three stories."
+  default_prompt: "Use $billy to open Hacker News and read the top three stories."

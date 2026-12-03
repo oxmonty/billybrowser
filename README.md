@@ -42,8 +42,8 @@ Requires **Google Chrome 116+** and **Python 3.10+** on macOS or Linux. Windows 
 3. Preview the native host registration, then install it:
 
    ```bash
-   python3 skills/codex-chrome/scripts/install.py --extension-id fgahhfdnbefbjglmhnhpfmcdejppbehh
-   python3 skills/codex-chrome/scripts/install.py --extension-id fgahhfdnbefbjglmhnhpfmcdejppbehh --install
+   python3 skills/billy/scripts/install.py --extension-id fgahhfdnbefbjglmhnhpfmcdejppbehh
+   python3 skills/billy/scripts/install.py --extension-id fgahhfdnbefbjglmhnhpfmcdejppbehh --install
    ```
 
    This creates a per-user Chrome native messaging registration and launcher. No administrator access is needed. The installer refuses to overwrite a different registration; review any conflict before replacing it.
@@ -54,10 +54,12 @@ Requires **Google Chrome 116+** and **Python 3.10+** on macOS or Linux. Windows 
 
    ```bash
    mkdir -p ~/.codex/skills
-   cp -R skills/codex-chrome ~/.codex/skills/
+   cp -R skills/billy ~/.codex/skills/
    ```
 
-   If `~/.codex/skills/codex-chrome` already exists, review it before copying over it. Other harnesses can use the CLI directly and follow the [skill's tool instructions](skills/codex-chrome/SKILL.md).
+   If `~/.codex/skills/billy` already exists, review it before copying over it. Other harnesses can use the CLI directly and follow the [skill's tool instructions](skills/billy/SKILL.md).
+
+Upgrading from the old skill name? Rename `~/.codex/skills/codex-chrome` to `~/.codex/skills/billy` before refreshing the copy. If your native-host launcher points into this checkout, update its `skills/codex-chrome/scripts/host.py` path to `skills/billy/scripts/host.py` before reloading the extension; the installer preview shows the launcher location.
 
 By default, Billy opens a permission popup before reading or acting on a new origin. Choose **Always allow this site** to stop repeated prompts for that exact scheme, host, and port; revoke it later under **Allowed sites**. **Allow once** covers one operation. Closing the popup cancels the request.
 
@@ -71,7 +73,7 @@ Only the value `1` enables it. A bare `export ALLOW_UNSAFE_BROWSING` does not en
 
 Run `unset ALLOW_UNSAFE_BROWSING` to restore normal site approvals for subsequent CLI requests. Restart an agent launched with the variable to change its inherited environment; exporting it in another terminal does not update an already-running desktop app. After updating Billy, reload the extension, reconnect the host, and refresh the installed skill copy so all components use the new code.
 
-See [setup and troubleshooting](skills/codex-chrome/references/setup.md) for connection errors and multiple Chrome profiles.
+See [setup and troubleshooting](skills/billy/references/setup.md) for connection errors and multiple Chrome profiles.
 
 ## usage
 
@@ -79,23 +81,23 @@ See [setup and troubleshooting](skills/codex-chrome/references/setup.md) for con
 
 In Codex, you can explicitly select the skill:
 
-> "Use $codex-chrome to open Hacker News and read the top three stories."
+> "Use $billy to open Hacker News and read the top three stories."
 
 Billy creates or reuses its tab group in Chrome; it does not create a separate browser application. Leave the group open to reuse it later.
 
 For direct CLI use, run from the repository root:
 
 ```bash
-python3 skills/codex-chrome/scripts/cli.py tabs_context --args '{"createIfEmpty":true}'
+python3 skills/billy/scripts/cli.py tabs_context --args '{"createIfEmpty":true}'
 # Replace 123 with the returned tabId.
-python3 skills/codex-chrome/scripts/cli.py navigate --args '{"tabId":123,"url":"https://news.ycombinator.com/"}'
-python3 skills/codex-chrome/scripts/cli.py read_page --args '{"tabId":123}'
-python3 skills/codex-chrome/scripts/cli.py screenshot --args '{"tabId":123}'
+python3 skills/billy/scripts/cli.py navigate --args '{"tabId":123,"url":"https://news.ycombinator.com/"}'
+python3 skills/billy/scripts/cli.py read_page --args '{"tabId":123}'
+python3 skills/billy/scripts/cli.py screenshot --args '{"tabId":123}'
 ```
 
 Use `--socket PATH` to select a host when multiple Chrome profiles are connected. Screenshots return a local path; `--output PATH` chooses a new file without overwriting an existing one. Requests are never automatically retried. Verify page state after actions, and review captured content before sharing it: signed-in pages, HTML, console output, and screenshots may contain private data.
 
-The [skill](skills/codex-chrome/SKILL.md) includes search and inspection examples; [design notes](docs/design.md) explain the local bridge. To run the tests:
+The [skill](skills/billy/SKILL.md) includes search and inspection examples; [design notes](docs/design.md) explain the local bridge. To run the tests:
 
 ```bash
 python3 -m unittest discover -s tests -p 'test_*.py' -v

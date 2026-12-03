@@ -1,5 +1,5 @@
 ---
-name: codex-chrome
+name: billy
 description: Control Chrome using the independent Billy extension and local Python bridge. Use when the user requests this extension for reusable browser tabs, navigation, page reading, search, clicking, form input, or screenshots from Codex.
 ---
 

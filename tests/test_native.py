@@ -14,7 +14,7 @@ import tempfile
 import time
 import unittest
 
-NATIVE = Path(__file__).resolve().parents[1] / 'skills/codex-chrome/scripts'
+NATIVE = Path(__file__).resolve().parents[1] / 'skills/billy/scripts'
 sys.path.insert(0, str(NATIVE))
 from protocol import MAX_FRAME, encode_frame, read_frame
 
