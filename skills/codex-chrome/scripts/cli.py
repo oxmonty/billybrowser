@@ -81,6 +81,7 @@ def main():
             if remaining <= 0:
                 raise TimeoutError('Request deadline expired before forwarding')
             conn.sendall(encode_frame({'tool': options.tool, 'args': args,
+                                      'allowUnsafeBrowsing': os.environ.get('ALLOW_UNSAFE_BROWSING') == '1',
                                       'expiresAt': (time.time() + remaining) * 1000}))
             def receive(size):
                 remaining = deadline - time.monotonic()

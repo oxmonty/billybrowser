@@ -113,10 +113,33 @@ class NativeTests(unittest.TestCase):
 
     def test_allowlist_and_argument_validation(self):
         self.start()
-        for request in ({'tool': 'eval'}, {'tool': 'navigate', 'args': []}):
+        for request in ({'tool': 'eval'}, {'tool': 'navigate', 'args': []},
+                        {'tool': 'read_page', 'allowUnsafeBrowsing': 'true'},
+                        {'tool': 'read_page', 'allowUnsafeBrowsing': 1}):
             conn = self.client(request)
             self.assertIn('error', read_frame(conn.recv))
         self.assertEqual(select.select([self.process.stdout], [], [], 0.05)[0], [])
+
+    def test_cli_allow_unsafe_browsing_requires_explicit_environment_opt_in(self):
+        self.start(timeout=3)
+        for value in (None, '', '0', 'true', '1'):
+            with self.subTest(value=value):
+                env = self.env.copy()
+                env.pop('ALLOW_UNSAFE_BROWSING', None)
+                if value is not None:
+                    env['ALLOW_UNSAFE_BROWSING'] = value
+                cli = subprocess.Popen([sys.executable, str(NATIVE / 'cli.py'), 'read_page', '--args', '{"tabId":1}'], stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
+                try:
+                    request = self.chrome_request()
+                    self.assertIs(request.get('allowUnsafeBrowsing', False), value == '1')
+                    self.reply({'id': request['id'], 'result': {'text': 'page'}})
+                    stdout, stderr = cli.communicate(timeout=5)
+                    self.assertEqual(cli.returncode, 0, stderr)
+                    self.assertEqual(json.loads(stdout), {'result': {'text': 'page'}})
+                finally:
+                    if cli.poll() is None:
+                        cli.kill()
+                        cli.communicate()
 
     def test_expired_request_is_not_forwarded(self):
         self.start()

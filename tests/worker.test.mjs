@@ -89,6 +89,38 @@ test('always persists only the exact origin and revoke cancels access', async ()
   assert.deepEqual(f.stored.codexOrigins, []);
 });
 
+test('allowUnsafeBrowsing skips prompts only for that request without persisting grants', async () => {
+  const f = fixture();
+  f.api.windows.create = async () => { throw new Error('Unexpected approval popup'); };
+  assert.ok((await f.controller.request({ id: 1, tool: 'navigate', args: { tabId: 1, url: 'https://other.example/' }, allowUnsafeBrowsing: true })).result);
+  assert.ok((await f.controller.request({ id: 2, tool: 'read_page', args: { tabId: 1 }, allowUnsafeBrowsing: true })).result);
+  assert.equal(f.controller.state().pending, null);
+  assert.deepEqual(f.controller.state().grants, []);
+  assert.equal(f.stored.codexOrigins, undefined);
+  for (const allowUnsafeBrowsing of [undefined, false]) {
+    const request = f.controller.request({ id: 3, tool: 'read_page', args: { tabId: 1 }, allowUnsafeBrowsing });
+    await approve(f, 'deny');
+    assert.match((await request).error.message, /denied/);
+  }
+});
+
+test('allowUnsafeBrowsing preserves tab isolation, URL validation, deadlines and page checks', async () => {
+  const f = fixture();
+  const request = (tool, args, extra = {}) => f.controller.request({ id: 1, tool, args, allowUnsafeBrowsing: true, ...extra });
+  assert.match((await request('read_page', { tabId: 2 })).error.message, /outside/);
+  for (const url of ['file:///secret', 'chrome://settings', 'https://user:pass@example.com/']) {
+    assert.match((await request('navigate', { tabId: 1, url })).error.message, /HTTP/);
+  }
+  assert.match((await request('read_page', { tabId: 1 }, { expiresAt: 1 })).error.message, /expired/);
+  for (const allowUnsafeBrowsing of ['true', 1, null]) {
+    assert.match((await request('read_page', { tabId: 1 }, { allowUnsafeBrowsing })).error.message, /Invalid/);
+  }
+  f.api.scripting.executeScript = async () => { f.tabs.get(1).url = 'https://changed.example/'; return [{ result: { text: 'discard me' } }]; };
+  assert.match((await request('read_page', { tabId: 1 })).error.message, /navigated/);
+  f.api.scripting.executeScript = async () => { await f.panel({ type: 'disconnect' }); return [{ result: { prepared: true } }]; };
+  assert.match((await request('click', { tabId: 1, ref: 'x' })).error.message, /canceled/);
+});
+
 test('unmanaged tabs and renamed groups are never adopted', async () => {
   const f = fixture({ codexOrigins: ['https://example.com'] });
   assert.match((await f.controller.request({ id: 1, tool: 'read_page', args: { tabId: 2 } })).error.message, /outside/);

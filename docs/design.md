@@ -10,7 +10,7 @@ Initial scope: create and reuse a yellow Billy tab group, navigate, read visible
 
 ## Permissions and trust
 
-Chrome grants installation permissions explicitly. A request to read or act on a site then waits in the extension's side panel for Allow once, Always allow this site, or Deny. Persistent permissions are exact HTTP(S) origins and revocable in the panel. Only messages from the extension's panel can make decisions. Origin and managed-tab checks precede operations; redirects must not leak unapproved content. Requests have deadlines and are not automatically retried.
+Chrome grants installation permissions explicitly. A request to read or act on a site then waits in the extension's side panel for Allow once, Always allow this site, or Deny. Persistent permissions are exact HTTP(S) origins and revocable in the panel. An explicit `ALLOW_UNSAFE_BROWSING=1` in the CLI environment skips origin prompts for that request without persisting grants; managed-tab, URL, deadline, and cancellation checks still apply. Only messages from the extension's panel can make decisions. Origin and managed-tab checks precede operations; redirects must not leak unapproved content. Requests have deadlines and are not automatically retried.
 
 The side panel opens from a real toolbar click, following Chrome's user-gesture requirement. A badge signals waiting requests. The user can leave the panel open. Independent copies in multiple profiles have distinct native-host sockets and require explicit selection.
 

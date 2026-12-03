@@ -57,6 +57,9 @@ class Host:
                 raise ValueError('Unknown or unsupported tool')
             if not isinstance(request.get('args', {}), dict):
                 raise ValueError('args must be an object')
+            allow_unsafe_browsing = request.get('allowUnsafeBrowsing', False)
+            if not isinstance(allow_unsafe_browsing, bool):
+                raise ValueError('allowUnsafeBrowsing must be a boolean')
             expires_at = request.get('expiresAt', (time.time() + self.timeout) * 1000)
             if isinstance(expires_at, bool) or not isinstance(expires_at, (int, float)) or not math.isfinite(expires_at):
                 raise ValueError('expiresAt must be a finite timestamp')
@@ -71,7 +74,7 @@ class Host:
                 if self.stopped.is_set():
                     raise EOFError('Chrome disconnected')
                 self.pending[request_id] = item
-            frame = encode_frame({'id': request_id, 'tool': request['tool'], 'args': request.get('args', {}), 'expiresAt': expires_at})
+            frame = encode_frame({'id': request_id, 'tool': request['tool'], 'args': request.get('args', {}), 'expiresAt': expires_at, 'allowUnsafeBrowsing': allow_unsafe_browsing})
             with self.write_lock:
                 if time.monotonic() >= deadline:
                     raise TimeoutError('Request expired before forwarding to Chrome')

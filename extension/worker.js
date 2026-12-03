@@ -114,8 +114,9 @@ export function createController(api) {
   }
   async function approve(origin, tool, tabId, generation) {
     check(generation);
-    updateActivity(generation, grants.has(origin) ? 'running' : 'awaiting approval', origin);
-    if (grants.has(origin)) return;
+    const allowed = generation.allowUnsafeBrowsing || grants.has(origin);
+    updateActivity(generation, allowed ? 'running' : 'awaiting approval', origin);
+    if (allowed) return;
     try {
       await new Promise((resolve, reject) => {
         const id = crypto.randomUUID();
@@ -250,9 +251,10 @@ export function createController(api) {
   }
   function request(message) {
     if (!message || !['string', 'number'].includes(typeof message.id) || !TOOLS.has(message.tool) || !Number.isFinite(message.expiresAt) || (message.args !== undefined && (!message.args || typeof message.args !== 'object' || Array.isArray(message.args)))) return Promise.resolve({ id: message?.id ?? null, error: { message: 'Invalid tool request.' } });
+    if (message.allowUnsafeBrowsing !== undefined && typeof message.allowUnsafeBrowsing !== 'boolean') return Promise.resolve({ id: message.id, error: { message: 'Invalid tool request.' } });
     if (count >= MAX_PENDING) return Promise.resolve({ id: message.id, error: { message: 'Operation queue is full.' } });
     count++;
-    const generation = { epoch, expiresAt: message.expiresAt };
+    const generation = { epoch, expiresAt: message.expiresAt, allowUnsafeBrowsing: message.allowUnsafeBrowsing === true };
     const result = tail.then(async () => {
       await ready;
       generation.activityId = crypto.randomUUID();
